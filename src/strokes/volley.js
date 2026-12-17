@@ -5,7 +5,7 @@ const v = (x, y, z) => new THREE.Vector3(x, y, z);
 const READY = {
   pelvis: v(0, 0.88, 0), pelvisYaw: 0, chestYaw: 0, lean: 16,
   lf: v(-0.3, 0, 0), lfYaw: 0, rf: v(0.3, 0, 0), rfYaw: 0,
-  rh: v(0.05, 1.08, -0.42), racketDir: v(-0.1, 0.7, -0.7), racketNormal: v(1, 0, 0),
+  rh: v(0.06, 1.15, -0.5), racketDir: v(-0.1, 0.7, -0.7), racketNormal: v(-0.85, 0.22, 0.48),
   lh: 'throat',
 };
 
@@ -14,38 +14,40 @@ const KEYS = [
   { // split step as the opponent hits
     t: 0.3, pelvis: v(0, 0.8, 0), pelvisYaw: 0, chestYaw: 0, lean: 18,
     lf: v(-0.36, 0, 0), lfYaw: -5, rf: v(0.36, 0, 0), rfYaw: 5,
-    rh: v(0.05, 1.04, -0.42), racketDir: v(-0.1, 0.7, -0.7), racketNormal: v(1, 0, 0),
+    rh: v(0.06, 1.1, -0.5), racketDir: v(-0.1, 0.7, -0.7), racketNormal: v(-0.85, 0.22, 0.48),
     lh: 'throat',
   },
-  { // shoulder turn only: racket set up and in front, no backswing
-    t: 0.52, pelvis: v(0.04, 0.81, -0.02), pelvisYaw: -22, chestYaw: -42, lean: 17,
+  // From the turn on, racketNormal points back at the player: the forehand
+  // face (-normal) faces the ball, with the palm behind the handle.
+  { // shoulder turn only: racket set in front of the right shoulder, no backswing
+    t: 0.52, pelvis: v(0.04, 0.84, -0.02), pelvisYaw: -22, chestYaw: -42, lean: 17,
     lf: v(-0.33, 0, 0), lfYaw: -10, rf: v(0.36, 0, 0.04), rfYaw: -40,
-    rh: v(0.4, 1.16, -0.32), racketDir: v(0.35, 0.88, 0.3), racketNormal: v(0.2, -0.2, 1),
-    lh: v(-0.05, 1.15, -0.64),
+    rh: v(0.5, 1.12, -0.36), racketDir: v(0.42, 0.88, -0.05), racketNormal: v(0.25, -0.35, 0.9),
+    lh: v(-0.05, 1.15, -0.62),
   },
   { // step forward with the left foot toward the ball
-    t: 0.72, pelvis: v(0.08, 0.82, -0.13), pelvisYaw: -28, chestYaw: -42, lean: 18,
+    t: 0.72, pelvis: v(0.08, 0.84, -0.13), pelvisYaw: -28, chestYaw: -40, lean: 18,
     lf: v(-0.02, 0.06, -0.36), lfYaw: -30, rf: v(0.36, 0, 0.04), rfYaw: -40,
-    rh: v(0.45, 1.14, -0.46), racketDir: v(0.42, 0.85, 0.22), racketNormal: v(0.15, -0.25, 1),
-    lh: v(-0.1, 1.14, -0.76),
+    rh: v(0.53, 1.12, -0.48), racketDir: v(0.48, 0.84, -0.08), racketNormal: v(0.2, -0.38, 0.9),
+    lh: v(-0.12, 1.14, -0.72),
   },
-  { // contact: in front of the body, wrist laid back, racket head up
-    t: 0.88, pelvis: v(0.12, 0.8, -0.27), pelvisYaw: -24, chestYaw: -30, lean: 20,
+  { // contact: out in front, elbow bent and down, racket head up at about 45°
+    t: 0.88, pelvis: v(0.12, 0.86, -0.27), pelvisYaw: -24, chestYaw: -30, lean: 18,
     lf: v(0.04, 0, -0.5), lfYaw: -25, rf: v(0.36, 0, 0.04), rfYaw: -40,
-    rh: v(0.5, 1.1, -0.78), racketDir: v(0.55, 0.75, -0.15), racketNormal: v(0.1, -0.3, 1),
-    lh: v(-0.16, 1.12, -0.86),
+    rh: v(0.55, 1.1, -0.75), racketDir: v(0.6, 0.7, -0.25), racketNormal: v(0.2, -0.4, 0.9),
+    lh: v(-0.2, 1.12, -0.8),
   },
-  { // short punch toward the target
-    t: 1.0, pelvis: v(0.14, 0.81, -0.31), pelvisYaw: -22, chestYaw: -26, lean: 19,
+  { // short punch toward the target, slightly high to low
+    t: 1.0, pelvis: v(0.14, 0.87, -0.31), pelvisYaw: -22, chestYaw: -26, lean: 18,
     lf: v(0.04, 0, -0.5), lfYaw: -25, rf: v(0.34, 0.02, 0.0), rfYaw: -38,
-    rh: v(0.49, 1.05, -0.9), racketDir: v(0.5, 0.7, -0.35), racketNormal: v(0.05, -0.4, 1),
-    lh: v(-0.2, 1.1, -0.84),
+    rh: v(0.55, 1.05, -0.88), racketDir: v(0.55, 0.7, -0.45), racketNormal: v(0.1, -0.45, 0.88),
+    lh: v(-0.22, 1.1, -0.78),
   },
   { // hold
-    t: 1.35, pelvis: v(0.14, 0.82, -0.31), pelvisYaw: -22, chestYaw: -26, lean: 18,
+    t: 1.35, pelvis: v(0.14, 0.88, -0.31), pelvisYaw: -22, chestYaw: -26, lean: 17,
     lf: v(0.04, 0, -0.5), lfYaw: -25, rf: v(0.34, 0.02, 0.0), rfYaw: -38,
-    rh: v(0.49, 1.06, -0.9), racketDir: v(0.5, 0.7, -0.35), racketNormal: v(0.05, -0.4, 1),
-    lh: v(-0.2, 1.1, -0.84),
+    rh: v(0.55, 1.06, -0.88), racketDir: v(0.55, 0.7, -0.45), racketNormal: v(0.1, -0.45, 0.88),
+    lh: v(-0.22, 1.1, -0.78),
   },
   { t: 2.0, ...READY },
 ];
@@ -91,7 +93,7 @@ const FUNDAMENTALS = [
     cue: 'Split as they hit.',
     why: 'Volleys are about time. A small hop as the opponent hits lands you balanced and ready to push off either way. A racket held up in front is already halfway to any volley.',
     how: [
-      'Hop lightly so you land the moment their strings meet the ball.',
+      'Hop lightly as they swing, so you land just as the ball leaves their racket.',
       'Racket head up, in front of your chest, left hand on the throat.',
       'Weight on the balls of your feet, knees bent.',
     ],
@@ -103,7 +105,7 @@ const FUNDAMENTALS = [
     cue: "Turn, don't swing.",
     why: 'A backswing is the number one volley fault. The ball already has pace, so you only need to redirect it. A short shoulder turn puts the strings behind the ball without any swing.',
     how: [
-      'Turn the shoulders a quarter turn. The racket comes with them.',
+      'A small turn of the shoulders, about half a groundstroke turn. The racket comes with them.',
       'The racket stays in front of your body: you should always see it out of the corner of your eye.',
       'Wrist laid back, racket head above the hand.',
     ],
@@ -117,7 +119,7 @@ const FUNDAMENTALS = [
     how: [
       'Forehand volley: step forward with the left foot. Backhand volley: with the right foot.',
       'Step toward the ball at a slight angle, so you meet it, not wait for it.',
-      'Low ball: bend the knees and get your eyes down to the ball. Do not drop the racket head.',
+      'Low ball: bend the knees to get down to it and open the face a little. Get low with the legs, not by reaching down with the arm.',
     ],
     phase: 'step',
   },
@@ -170,7 +172,7 @@ const FIXES = [
     symptom: 'Ball straight at the body',
     cause: 'Trying to hit a forehand volley from the middle of your body.',
     fix: 'Backhand volley. Elbow out.',
-    drill: 'Have someone feed balls at your right hip. Turn the shoulders left and block with the backhand face, elbow pointing forward.',
+    drill: 'Have someone feed balls straight at your chest. Block them with the backhand face, the racket in front of you and the elbow up and forward.',
   },
   {
     symptom: 'Backhand volley feels weak',
@@ -225,7 +227,7 @@ const GRIP_INFO = {
     bevel: 3,
     points: [
       'Index knuckle on <b>bevel 3</b>, the palm flat behind the handle.',
-      'Feels natural on the forehand volley, but the backhand volley becomes almost impossible.',
+      'Feels natural on the forehand volley, but the backhand volley is weak and awkward, with no support behind the handle.',
       'Switching grips between volleys takes time you do not have at the net.',
     ],
     tip: 'If your backhand volleys are weak, check that you are not holding this grip.',
@@ -236,7 +238,7 @@ const GRIP_INFO = {
     bevel: 1,
     points: [
       'Index knuckle on <b>bevel 1</b>, your one-handed drive grip.',
-      'At the net it closes the forehand face, so forehand volleys go into the net.',
+      'On the forehand volley it tilts the face too far open, so the ball floats up and is hard to control.',
       'Leave it at the baseline. Switch to continental as you come in.',
     ],
     tip: 'Use the approach shot to make the switch: hit the approach, change the grip as you move in.',

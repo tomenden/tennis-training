@@ -99,7 +99,7 @@ const FUNDAMENTALS = [
     how: [
       'Index knuckle and heel pad on bevel 2, as if you were holding a hammer.',
       'It feels like you are going to hit the ball with the edge of the racket. That is right: the pronation squares the face at the last moment.',
-      'At first the ball may go to the left. Keep the grip and let the pronation fix it.',
+      'At first the ball may slice off to the right. Keep the grip and let the pronation square the face.',
     ],
     phase: 'stance',
   },
@@ -176,7 +176,7 @@ const FIXES = [
     symptom: 'Serves going long',
     cause: 'The toss drifts behind your head or to the left, so you hit with an open face from under the ball.',
     fix: 'Toss in front.',
-    drill: 'Put a racket on the ground in front of your front foot. Toss without hitting: the ball should land on it.',
+    drill: 'Put a racket on the ground in front of your front foot and slightly to the right. Toss without hitting: the ball should land on it.',
   },
   {
     symptom: 'Toss all over the place',
@@ -253,7 +253,7 @@ const GRIP_INFO = {
     title: 'Eastern backhand',
     bevel: 1,
     points: [
-      'Index knuckle on <b>bevel 1</b>, half a bevel past continental.',
+      'Index knuckle on <b>bevel 1</b>, one bevel past continental, toward the backhand side.',
       'Some advanced players use it for kick serves: it makes brushing up the back of the ball easier.',
       'Not for a first serve, and not until the continental serve is solid.',
     ],

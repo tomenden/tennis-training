@@ -73,7 +73,7 @@ const PHASES = [
   { id: 'ready', name: 'Ready & split', short: 'Ready', from: 0, to: 0.42, jump: 0.3,
     cue: 'Split step. Look for the short ball.' },
   { id: 'turn', name: 'Same turn', short: 'Turn', from: 0.42, to: 0.8, jump: 0.62,
-    cue: 'Turn exactly like your backhand. Disguise it.' },
+    cue: 'Same turn as your slice. Disguise it.' },
   { id: 'load', name: 'High take-back', short: 'High', from: 0.8, to: 1.1, jump: 0.95,
     cue: 'Racket high, face slightly open. Step in.' },
   { id: 'contact', name: 'Contact', short: 'Contact', from: 1.1, to: 1.27, jump: 1.2,
@@ -94,7 +94,7 @@ const CAMERAS = {
 const FUNDAMENTALS = [
   {
     id: 'disguise',
-    title: 'Same preparation as your backhand',
+    title: 'Same preparation as your slice',
     cue: 'Disguise it.',
     why: 'A drop shot works because the opponent expects a drive or a slice and stays back. If your preparation looks different, they start running before you hit and the drop shot becomes a gift.',
     how: [
@@ -123,7 +123,7 @@ const FUNDAMENTALS = [
     why: 'Backspin makes the ball check up and stay low after the bounce, or even spin back toward the net. Without it the ball keeps rolling toward the opponent.',
     how: [
       'From the high take-back, the racket travels down and forward under the ball.',
-      'Open the face just before contact, so the strings point up at the sky.',
+      'Open the face just before contact, so the strings face up and forward, about halfway to the sky.',
       'The yellow trail shows the path: high, down, then under and slightly up.',
     ],
     phase: 'load',
@@ -148,7 +148,7 @@ const FUNDAMENTALS = [
     how: [
       'The ball rises off the strings and peaks before the net.',
       'Aim for the first bounce 1 to 2 metres past the net.',
-      'Cross-court gives you more court and a lower net in the middle.',
+      'Cross-court is the safer target: the ball crosses the lower middle of the net and the angle pulls them wide.',
     ],
     phase: 'finish',
   },

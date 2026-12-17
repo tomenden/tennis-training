@@ -6,7 +6,7 @@ Pre-match primers for single strokes, one page each: an animated 3D player (Thre
 | --- | --- |
 | `backhand.html` | One-handed topspin backhand |
 | `volley.html` | Forehand volley (continental grip) |
-| `dropshot.html` | Backhand slice drop shot, disguised behind the backhand preparation |
+| `dropshot.html` | Backhand slice drop shot, disguised behind the slice preparation |
 | `serve.html` | First serve, platform stance, deuce side |
 
 `index.html` links them.
