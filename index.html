@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e1420" />
+    <title>Tennis Zone</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand"><span class="dot"></span> Tennis Zone</div>
+    </header>
+    <main class="hub">
+      <h2>Pick one stroke</h2>
+      <p class="lead">Each page has a 3D model of the stroke, the six fundamentals, a grip check, an off-day fixer and a short routine to get in the zone before you play.</p>
+      <div class="hub-list" id="hub"></div>
+    </main>
+    <script type="module">
+      import { STROKES } from '/src/stroke.js';
+      document.getElementById('hub').innerHTML = Object.values(STROKES)
+        .map((s) => `<a class="hub-card" href="${s.id}.html"><h3>${s.name}</h3><p>${s.blurb}</p><span>Open →</span></a>`)
+        .join('');
+    </script>
+  </body>
+</html>
