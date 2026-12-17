@@ -301,7 +301,7 @@ export default {
   phases: PHASES,
   cameras: CAMERAS,
   court: { baseZ: -0.25, centerX: -0.5 }, // deuce side, just behind the baseline
-  gripTwist: 45,
+  gripTwist: 72, // continental
   trail: [1.15, 1.8],
   holds: [1.05, 1.4, 1.8],
   ball: [

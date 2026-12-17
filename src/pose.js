@@ -150,7 +150,8 @@ export function poseAt(t) {
   const racketQ = interpQuat(t);
   const racketDir = new THREE.Vector3(0, 1, 0).applyQuaternion(racketQ);
 
-  const rPole = v(0, -1, 0).addScaledVector(cR, 0.3).addScaledVector(cF, -0.3);
+  // A stroke can author the elbow: rPole points from the shoulder toward it.
+  const rPole = KEYS[0].rPole ? interp(t, 'rPole') : v(0, -1, 0).addScaledVector(cR, 0.3).addScaledVector(cF, -0.3);
   const lPole = v(0, -1, 0).addScaledVector(cR, -0.3).addScaledVector(cF, -0.2);
   const rArm = twoBoneIK(rShoulder, rh, DIM.upperArm, DIM.forearm, rPole);
   lh.lerp(rArm.end.clone().addScaledVector(racketDir, DIM.racketHandToThroat), onThroat);

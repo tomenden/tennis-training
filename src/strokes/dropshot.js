@@ -285,7 +285,7 @@ export default {
   phases: PHASES,
   cameras: CAMERAS,
   court: { baseZ: 2.5, centerX: -1.2 }, // about 2.5 m inside the baseline
-  gripTwist: 45,
+  gripTwist: 72, // continental
   trail: [1.02, 1.6],
   holds: [1.2, 1.6],
   ball: [

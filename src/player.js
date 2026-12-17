@@ -139,9 +139,10 @@ function makeDriver(root, group) {
   // normal, as authored in Blender) turned -90 degrees about X.
   const toRacket = new THREE.Matrix4().makeRotationX(-Math.PI / 2);
   const gripRel = (grip, hand) => new THREE.Matrix4().copy(rel(bone[hand])).invert().multiply(rel(grip)).multiply(toRacket);
-  // The model's hand is curled for an eastern backhand grip (bevel 1).
-  // gripTwist turns the hand clockwise round the handle by that many degrees
-  // (45 per bevel, as in hand.js), e.g. 45 = continental (bevel 2).
+  // The model's hand is curled round the handle as authored in Blender (the
+  // backhand uses it as is). gripTwist turns the hand clockwise round the
+  // handle by that many degrees. 72 is continental: the palm then sits at 45
+  // degrees to the strings, halfway between the eastern grips.
   const gripRelR = gripRel(gripR, 'hand_r').multiply(new THREE.Matrix4().makeRotationY(THREE.MathUtils.degToRad(-S.gripTwist)));
   const gripRelL = gripRel(gripL, 'hand_l');
   const gripRelRInv = gripRelR.clone().invert();
@@ -435,7 +436,8 @@ function makeDriver(root, group) {
         for (const u of [0.3, 0.6, 0.9]) pen += torso.depth(E.clone().lerp(c.W, u), 0.042, frames[i]) ** 2;
         let bend = 0;
         if (c.fN) bend = c.W.clone().sub(E).normalize().angleTo(c.fN) ** 2 * Math.min(1, 4 * c.w);
-        out[j] = bend + 4000 * pen + 0.05 * phi * phi;
+        // phi = 0 is the pose's elbow; strokes that author it (rPole) hold it firmly.
+        out[j] = bend + 4000 * pen + (s === 'r' && S.keys[0].rPole ? 40 : 0.05) * phi * phi;
       }
       return out;
     });

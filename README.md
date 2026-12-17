@@ -16,17 +16,18 @@ npm install
 npm run dev      # http://localhost:5173 (also reachable from your phone on the same Wi-Fi)
 npm run build    # static site in dist/, can be deployed anywhere
 node scripts/check-poses.mjs   # reach check for every stroke's keyframes
+node scripts/author-arm.mjs volley scripts/arm-specs/volley.json   # racket keys from arm angles (needs npm run dev)
 ```
 
 ## How a stroke is defined
 
 Everything specific to a stroke lives in `src/strokes/<id>.js`, and each page selects one with `<body data-stroke="<id>">`:
 
-- `keys`: keyframes in world space for a right-hander (metres; the net is toward -Z and the player's right is +X): pelvis position and yaw, chest yaw, spine lean, feet, the racket hand, the racket shaft direction and strings normal, and the left hand (`'throat'` or a position). `src/pose.js` interpolates them and solves the limbs with IK.
+- `keys`: keyframes in world space for a right-hander (metres; the net is toward -Z and the player's right is +X): pelvis position and yaw, chest yaw, spine lean, feet, the racket hand, the racket shaft direction and strings normal, and the left hand (`'throat'` or a position). Optionally `rPole`, the direction from the right shoulder to the elbow, which the arm then holds; `scripts/author-arm.mjs` derives the racket fields and `rPole` from elbow, forearm and wrist angles, so the arm is natural by construction (the volley is built this way). `src/pose.js` interpolates them and solves the limbs with IK.
 - `phases`, `contact`, `holds`, `trail`: the timeline, the contact time, where the loop pauses and which part of the racket path is drawn.
 - `ball`: points the ball passes through, ballistic in between (`'contact'` = racket head at contact, `'hand'` = held in the left hand until the toss).
 - `court`, `cameras`, `look`: where the court sits around the player, the camera presets and where the head looks after contact.
-- `gripTwist`: degrees the hand turns round the handle from the model's eastern backhand grip (45 = continental).
+- `gripTwist`: degrees the hand turns round the handle from the grip the model's hand was modelled with, which the backhand uses as is (72 = continental: the palm at 45° to the strings).
 - Teaching content: `fundamentals`, `fixes`, `routineCues`, `watchCues`, `shadow`, `grips`, `gripInfo`, and the card `clips`.
 
 The shared code: `src/shell.js` (page markup), `src/main.js` (UI, playback, zone routine), `src/scene.js` (scene, racket, court, ball, path), `src/player.js` (drives the rigged player from the pose), `src/grip.js` and `src/hand.js` (grip close-up).
