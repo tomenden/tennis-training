@@ -2,71 +2,74 @@
 import * as THREE from 'three';
 const v = (x, y, z) => new THREE.Vector3(x, y, z);
 
+// Each key gives the right arm (key.arm in src/pose.js); the racket follows
+// from the hand. Wrist angles found with scripts/author-arm.mjs and
+// scripts/arm-from-racket.mjs.
 const KEYS = [
   { // ready
     t: 0.0, pelvis: v(0, 0.92, 0), pelvisYaw: 0, chestYaw: 0, lean: 14,
     lf: v(-0.28, 0, 0), lfYaw: 0, rf: v(0.28, 0, 0), rfYaw: 0,
-    rh: v(0.03, 1.04, -0.44), racketDir: v(-0.1, 0.55, -0.83), racketNormal: v(1, 0, 0),
+    arm: { elbow: [0.42, 0.1, -0.9], fore: [0.74, -0.66, 0.14], pro: -48, ext: -4, dev: -18 },
     lh: 'throat',
   },
   { // split step landing
     t: 0.3, pelvis: v(0, 0.85, 0), pelvisYaw: 0, chestYaw: 4, lean: 16,
     lf: v(-0.33, 0, 0), lfYaw: -5, rf: v(0.33, 0, 0), rfYaw: 5,
-    rh: v(0.0, 1.0, -0.44), racketDir: v(-0.15, 0.55, -0.82), racketNormal: v(1, 0, 0),
+    arm: { elbow: [0.42, 0.1, -0.9], fore: [0.74, -0.66, 0.14], pro: -48, ext: -4, dev: -18 },
     lh: 'throat',
   },
   { // turn starts: the racket stays out in front of the chest as it goes back
     t: 0.45, pelvis: v(-0.02, 0.86, 0.03), pelvisYaw: 24, chestYaw: 47, lean: 15.4,
     lf: v(-0.28, 0, 0.08), lfYaw: 37, rf: v(0.30, 0, 0.01), rfYaw: 17,
-    rh: v(-0.30, 1.08, -0.23), racketDir: v(-0.49, 0.87, -0.05), racketNormal: v(0.14, 0.22, 0.97),
+    arm: { elbow: [0.4, -0.1, -0.9], fore: [0.75, -0.64, 0.14], pro: -92, ext: -4, dev: -10 },
     lh: 'throat',
   },
   { // unit turn: shoulders turn first, left hand takes the racket back
     t: 0.6, pelvis: v(-0.05, 0.87, 0.05), pelvisYaw: 50, chestYaw: 92, lean: 15,
     lf: v(-0.22, 0, 0.18), lfYaw: 80, rf: v(0.22, 0, 0.0), rfYaw: 30,
-    rh: v(-0.42, 1.02, 0.12), racketDir: v(0.12, 0.8, 0.58), racketNormal: v(-1, 0, 0.2),
+    arm: { elbow: [0.05, -0.27, -0.96], fore: [0.83, -0.54, 0.12], pro: -153, ext: 44, dev: 2 },
     lh: 'throat',
   },
   { // full coil, front foot stepping in
     t: 0.88, pelvis: v(-0.12, 0.86, 0.0), pelvisYaw: 68, chestYaw: 112, lean: 18,
     lf: v(-0.16, 0, 0.3), lfYaw: 88, rf: v(-0.12, 0.07, -0.2), rfYaw: 50,
-    rh: v(-0.46, 1.03, 0.36), racketDir: v(0.28, 0.72, 0.63), racketNormal: v(-0.9, 0, 0.4),
+    arm: { elbow: [0.28, -0.81, -0.51], fore: [0.81, -0.59, -0.08], pro: -163, ext: 58, dev: -4 },
     lh: 'throat',
   },
   { // front foot planted, racket drops below the ball
     t: 1.06, pelvis: v(-0.2, 0.84, -0.06), pelvisYaw: 74, chestYaw: 106, lean: 20,
     lf: v(-0.16, 0, 0.3), lfYaw: 88, rf: v(-0.3, 0, -0.45), rfYaw: 48,
-    rh: v(-0.54, 0.86, 0.38), racketDir: v(0.25, -0.62, 0.74), racketNormal: v(-0.95, 0, 0.3),
+    arm: { elbow: [0.5, -0.78, -0.37], fore: [0.58, -0.75, -0.32], pro: 116, ext: 19, dev: -19 },
     lh: v(-0.34, 1.02, 0.5),
   },
   { // contact: out in front, arm straight, shoulders still sideways
     t: 1.2, pelvis: v(-0.24, 0.85, -0.12), pelvisYaw: 80, chestYaw: 90, lean: 18,
     lf: v(-0.16, 0.0, 0.3), lfYaw: 85, rf: v(-0.3, 0, -0.45), rfYaw: 48,
-    rh: v(-0.62, 0.93, -0.66), racketDir: v(-0.95, -0.06, -0.22), racketNormal: v(-0.2, 0.08, -1),
+    arm: { elbow: [0.66, 0.55, -0.55], fore: [0.53, 0.83, -0.19], pro: 152, ext: 28, dev: -18 },
     lh: v(-0.14, 1.05, 0.55),
   },
   { // extension toward target
     t: 1.33, pelvis: v(-0.26, 0.87, -0.14), pelvisYaw: 78, chestYaw: 80, lean: 15,
     lf: v(-0.16, 0.02, 0.3), lfYaw: 82, rf: v(-0.3, 0, -0.45), rfYaw: 48,
-    rh: v(-0.72, 1.32, -0.82), racketDir: v(-0.55, 0.62, -0.55), racketNormal: v(0.2, 0.5, -0.9),
+    arm: { elbow: [0.75, 0.6, 0.25], fore: [0.85, 0.52, 0.07], pro: -76, ext: -4, dev: -18 },
     lh: v(-0.02, 1.15, 0.62),
   },
   { // finish: "airplane" arms, chest still mostly sideways
     t: 1.62, pelvis: v(-0.26, 0.9, -0.15), pelvisYaw: 74, chestYaw: 76, lean: 10,
     lf: v(-0.16, 0.05, 0.3), lfYaw: 78, rf: v(-0.3, 0, -0.45), rfYaw: 48,
-    rh: v(-0.78, 1.68, -0.72), racketDir: v(0.15, 0.9, 0.4), racketNormal: v(-0.3, 0.3, -0.9),
+    arm: { elbow: [0.72, 0.33, 0.61], fore: [0.64, 0.3, 0.71], pro: -129, ext: 31, dev: -8 },
     lh: v(0.05, 1.3, 0.62),
   },
   { // hold
     t: 1.95, pelvis: v(-0.26, 0.9, -0.15), pelvisYaw: 74, chestYaw: 76, lean: 10,
     lf: v(-0.16, 0.05, 0.3), lfYaw: 78, rf: v(-0.3, 0, -0.45), rfYaw: 48,
-    rh: v(-0.78, 1.68, -0.72), racketDir: v(0.15, 0.9, 0.4), racketNormal: v(-0.3, 0.3, -0.9),
+    arm: { elbow: [0.72, 0.33, 0.61], fore: [0.64, 0.3, 0.71], pro: -129, ext: 31, dev: -8 },
     lh: v(0.05, 1.3, 0.62),
   },
   { // recover to ready
     t: 2.6, pelvis: v(-0.05, 0.92, 0), pelvisYaw: 0, chestYaw: 0, lean: 14,
     lf: v(-0.33, 0, 0), lfYaw: 0, rf: v(0.23, 0, 0), rfYaw: 0,
-    rh: v(-0.02, 1.04, -0.44), racketDir: v(-0.1, 0.55, -0.83), racketNormal: v(1, 0, 0),
+    arm: { elbow: [0.42, 0.1, -0.9], fore: [0.74, -0.66, 0.14], pro: -48, ext: -4, dev: -18 },
     lh: 'throat',
   },
 ];

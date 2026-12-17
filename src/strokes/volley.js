@@ -5,8 +5,7 @@ const v = (x, y, z) => new THREE.Vector3(x, y, z);
 const READY = {
   pelvis: v(0, 0.88, 0), pelvisYaw: 0, chestYaw: 0, lean: 16,
   lf: v(-0.3, 0, 0), lfYaw: 0, rf: v(0.3, 0, 0), rfYaw: 0,
-  rh: v(0.091, 1.225, -0.427), racketDir: v(0.185, 0.58, -0.793), racketNormal: v(-0.955, -0.085, -0.284),
-  rPole: v(0.151, -0.924, -0.352),
+  arm: { elbow: [0.42, 0.1, -0.9], fore: [0.83, -0.52, 0.22], pro: -88, ext: -4, dev: -10 },
   lh: 'throat',
 };
 
@@ -15,47 +14,40 @@ const KEYS = [
   { // split step as the opponent hits
     t: 0.3, pelvis: v(0, 0.8, 0), pelvisYaw: 0, chestYaw: 0, lean: 18,
     lf: v(-0.36, 0, 0), lfYaw: -5, rf: v(0.36, 0, 0), rfYaw: 5,
-    rh: v(0.091, 1.141, -0.439), racketDir: v(0.185, 0.58, -0.793), racketNormal: v(-0.955, -0.085, -0.284),
-    rPole: v(0.151, -0.924, -0.352),
+    arm: { elbow: [0.42, 0.1, -0.9], fore: [0.83, -0.52, 0.22], pro: -88, ext: -4, dev: -10 },
     lh: 'throat',
   },
-  // The racket keys come from the arm (scripts/author-arm.mjs): elbow below
-  // the shoulder and in front of the body, forearm forward and out, wrist laid
-  // back, so the racket head is up and the forehand face (-normal) meets the ball.
-  // rPole points from the shoulder to the elbow.
+  // From the turn on: elbow below the shoulder and in front of the body,
+  // forearm forward and out, wrist laid back, racket head up, forehand face to
+  // the ball. Wrist angles found with scripts/author-arm.mjs.
   { // shoulder turn only: racket set in front of the right shoulder, no backswing
     t: 0.52, pelvis: v(0.04, 0.84, -0.02), pelvisYaw: -22, chestYaw: -42, lean: 17,
     lf: v(-0.33, 0, 0), lfYaw: -10, rf: v(0.36, 0, 0.04), rfYaw: -40,
-    rh: v(0.675, 1.198, -0.083), racketDir: v(0.047, 0.982, 0.181), racketNormal: v(0.387, -0.185, 0.903),
-    rPole: v(0.464, -0.886, 0.011),
+    arm: { elbow: [0.3, 0.35, -0.88], fore: [0.69, 0.65, 0.33], pro: -112, ext: 36, dev: -22 },
     lh: v(-0.05, 1.15, -0.62),
   },
   { // step forward with the left foot toward the ball
     t: 0.72, pelvis: v(0.08, 0.84, -0.13), pelvisYaw: -28, chestYaw: -40, lean: 18,
     lf: v(-0.02, 0.06, -0.36), lfYaw: -30, rf: v(0.36, 0, 0.04), rfYaw: -40,
-    rh: v(0.74, 1.151, -0.268), racketDir: v(0.142, 0.986, 0.087), racketNormal: v(0.361, -0.134, 0.923),
-    rPole: v(0.485, -0.867, -0.113),
+    arm: { elbow: [0.4, 0.3, -0.87], fore: [0.82, 0.56, 0.14], pro: -116, ext: 44, dev: -18 },
     lh: v(-0.12, 1.14, -0.72),
   },
   { // contact: out in front, elbow bent and down, racket head up at about 45°
     t: 0.88, pelvis: v(0.12, 0.86, -0.27), pelvisYaw: -24, chestYaw: -30, lean: 18,
     lf: v(0.04, 0, -0.5), lfYaw: -25, rf: v(0.36, 0, 0.04), rfYaw: -40,
-    rh: v(0.793, 1.121, -0.534), racketDir: v(0.268, 0.963, 0.014), racketNormal: v(0.412, -0.127, 0.902),
-    rPole: v(0.515, -0.808, -0.286),
+    arm: { elbow: [0.5, 0.3, -0.8], fore: [0.76, 0.65, -0.08], pro: -116, ext: 44, dev: -14 },
     lh: v(-0.2, 1.12, -0.8),
   },
   { // short punch toward the target, slightly high to low
     t: 1.0, pelvis: v(0.14, 0.87, -0.31), pelvisYaw: -22, chestYaw: -26, lean: 18,
     lf: v(0.04, 0, -0.5), lfYaw: -25, rf: v(0.34, 0.02, 0.0), rfYaw: -38,
-    rh: v(0.764, 1.092, -0.694), racketDir: v(0.388, 0.919, -0.071), racketNormal: v(0.556, -0.172, 0.813),
-    rPole: v(0.491, -0.756, -0.433),
+    arm: { elbow: [0.6, 0.25, -0.75], fore: [0.82, 0.52, -0.22], pro: -112, ext: 48, dev: -14 },
     lh: v(-0.22, 1.1, -0.78),
   },
   { // hold
     t: 1.35, pelvis: v(0.14, 0.88, -0.31), pelvisYaw: -22, chestYaw: -26, lean: 17,
     lf: v(0.04, 0, -0.5), lfYaw: -25, rf: v(0.34, 0.02, 0.0), rfYaw: -38,
-    rh: v(0.764, 1.102, -0.694), racketDir: v(0.388, 0.919, -0.071), racketNormal: v(0.556, -0.172, 0.813),
-    rPole: v(0.491, -0.756, -0.433),
+    arm: { elbow: [0.6, 0.25, -0.75], fore: [0.82, 0.52, -0.22], pro: -112, ext: 48, dev: -14 },
     lh: v(-0.22, 1.1, -0.78),
   },
   { t: 2.0, ...READY },
@@ -300,8 +292,8 @@ export default {
   ball: [
     { t: 0, p: (c) => v(c.x - 1.4, 1.1, -16) },
     { t: 0.88, p: 'contact' },
-    { t: 1.8, p: (c) => v(c.x - 2.4, 0.035, -10.5) },
-    { t: 2.35, p: (c) => v(c.x - 2.8, 0.035, -14) },
+    { t: 1.58, p: (c) => v(c.x - 2.4, 0.035, -10.5) }, // low and firm over the net
+    { t: 2.1, p: (c) => v(c.x - 2.8, 0.035, -14) },
   ],
   look: { hold: [1.05, 1.35], release: [1.5, 1.9], after: (c) => v(c.x - 1.5, 1.0, -10), forward: v(0, 1.1, -10) },
   fundamentalsTitle: 'The six things that matter',

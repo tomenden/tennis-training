@@ -7,58 +7,60 @@ const v = (x, y, z) => new THREE.Vector3(x, y, z);
 const STANCE = {
   pelvis: v(0.12, 0.95, 0.12), pelvisYaw: -70, chestYaw: -68, lean: 4,
   lf: v(-0.04, 0, -0.1), lfYaw: -40, rf: v(0.3, 0, 0.38), rfYaw: -100,
-  rh: v(0.1, 1.05, -0.12), racketDir: v(-0.45, 0.3, -0.84), racketNormal: v(0.85, 0.2, -0.45),
+  arm: { elbow: [0.3, 0.05, -0.95], fore: [0.86, -0.51, -0.01], pro: -156, ext: -8, dev: -14 },
   lh: v(-0.02, 1.08, -0.32),
 };
 
+// Each key gives the right arm (key.arm in src/pose.js); the racket follows
+// from the hand. Wrist angles found with scripts/author-arm.mjs.
 const KEYS = [
   { t: 0, ...STANCE },
   { // down together: both arms drop, weight shifts back
     t: 0.35, pelvis: v(0.17, 0.94, 0.16), pelvisYaw: -72, chestYaw: -74, lean: 2,
     lf: v(-0.04, 0, -0.1), lfYaw: -40, rf: v(0.3, 0, 0.38), rfYaw: -100,
-    rh: v(0.3, 0.84, 0.05), racketDir: v(0.2, -0.55, 0.8), racketNormal: v(0.9, 0.1, -0.3),
+    arm: { elbow: [0.1, 0.1, -1], fore: [0.07, 0, -1], pro: 4, ext: -4, dev: -6 },
     lh: v(-0.02, 0.9, -0.28),
   },
   { // up together: toss arm straight up, racket swings up behind
     t: 0.75, pelvis: v(0.12, 0.9, 0.1), pelvisYaw: -72, chestYaw: -76, lean: -2,
     lf: v(-0.04, 0, -0.1), lfYaw: -40, rf: v(0.3, 0, 0.38), rfYaw: -100,
-    rh: v(0.44, 1.14, 0.32), racketDir: v(0.15, 0.55, 0.82), racketNormal: v(0.9, 0.2, -0.3),
+    arm: { elbow: [0, 0.6, -0.8], fore: [0, 0.85, -0.52], pro: -88, ext: 0, dev: -2 },
     lh: v(-0.06, 1.86, -0.22),
   },
   { // trophy: knees bent, hips toward the court, toss arm up, elbow up
     t: 1.05, pelvis: v(0.04, 0.8, -0.02), pelvisYaw: -70, chestYaw: -78, lean: -10,
     lf: v(-0.04, 0, -0.1), lfYaw: -40, rf: v(0.3, 0, 0.38), rfYaw: -100,
-    rh: v(0.44, 1.42, 0.3), racketDir: v(0.15, 0.95, 0.2), racketNormal: v(0.95, -0.1, -0.3),
+    arm: { elbow: [0.05, 0.95, 0.05], fore: [0.1, -0.23, 0.97], pro: 168, ext: -8, dev: -26 },
     lh: v(-0.1, 1.77, -0.24),
   },
   { // legs drive up, racket drops behind the back
     t: 1.27, pelvis: v(0.03, 0.9, -0.1), pelvisYaw: -48, chestYaw: -55, lean: -4,
     lf: v(-0.04, 0.02, -0.1), lfYaw: -40, rf: v(0.27, 0.06, 0.3), rfYaw: -90,
-    rh: v(0.2, 1.6, 0.12), racketDir: v(-0.45, -0.8, 0.35), racketNormal: v(0.7, -0.1, 0.7),
-    lh: v(-0.1, 1.38, -0.25),
+    arm: { elbow: [0, 0.6, 0.8], fore: [-0.53, 0.56, -0.64], pro: 96, ext: -8, dev: -22 },
+    lh: v(-0.14, 1.42, -0.5), // toss arm comes down in front
   },
   { // contact: full reach up and in front, chest turning to the net
     t: 1.4, pelvis: v(0.0, 1.0, -0.22), pelvisYaw: -25, chestYaw: -15, lean: 6,
     lf: v(-0.04, 0.06, -0.12), lfYaw: -35, rf: v(0.22, 0.12, 0.22), rfYaw: -70,
-    rh: v(0.13, 1.94, -0.42), racketDir: v(-0.05, 0.93, -0.35), racketNormal: v(0.2, 0.15, 1),
-    lh: v(-0.08, 1.2, -0.12),
+    arm: { elbow: [0.2, 0.25, 0.95], fore: [0.1, 0.35, 0.93], pro: -32, ext: -8, dev: -26 },
+    lh: v(-0.12, 1.12, -0.32), // tucked in front of the stomach
   },
   { // pronation: the forearm turns out, the racket head goes out and down
     t: 1.55, pelvis: v(-0.05, 0.94, -0.45), pelvisYaw: -5, chestYaw: 5, lean: 22,
     lf: v(-0.1, 0.02, -0.5), lfYaw: -20, rf: v(0.25, 0.35, 0.3), rfYaw: -60,
-    rh: v(0.28, 1.5, -0.8), racketDir: v(0.75, -0.25, -0.6), racketNormal: v(-0.55, -0.4, -0.7),
+    arm: { elbow: [0.75, 0.45, 0.3], fore: [0.97, 0.2, 0.16], pro: 20, ext: 4, dev: -14 },
     lh: v(-0.12, 1.1, -0.3),
   },
   { // finish across the body, landing on the left foot inside the court
     t: 1.8, pelvis: v(-0.06, 0.86, -0.52), pelvisYaw: 10, chestYaw: 22, lean: 26,
     lf: v(-0.1, 0, -0.55), lfYaw: -15, rf: v(0.22, 0.2, 0.1), rfYaw: -40,
-    rh: v(-0.32, 0.95, -0.5), racketDir: v(-0.4, -0.55, 0.72), racketNormal: v(-0.8, 0.2, -0.5),
+    arm: { elbow: [0.6, -0.3, -0.7], fore: [0.14, -0.94, -0.3], pro: 128, ext: 4, dev: 6 },
     lh: v(-0.15, 1.05, -0.3),
   },
   { // hold
     t: 2.1, pelvis: v(-0.06, 0.87, -0.52), pelvisYaw: 8, chestYaw: 18, lean: 22,
     lf: v(-0.1, 0, -0.55), lfYaw: -15, rf: v(0.2, 0, -0.2), rfYaw: -30,
-    rh: v(-0.32, 0.96, -0.5), racketDir: v(-0.4, -0.55, 0.72), racketNormal: v(-0.8, 0.2, -0.5),
+    arm: { elbow: [0.6, -0.3, -0.7], fore: [0.14, -0.94, -0.3], pro: 128, ext: 4, dev: 6 },
     lh: v(-0.15, 1.05, -0.3),
   },
   { t: 2.9, ...STANCE },

@@ -16,14 +16,16 @@ npm install
 npm run dev      # http://localhost:5173 (also reachable from your phone on the same Wi-Fi)
 npm run build    # static site in dist/, can be deployed anywhere
 node scripts/check-poses.mjs   # reach check for every stroke's keyframes
-node scripts/author-arm.mjs volley scripts/arm-specs/volley.json   # racket keys from arm angles (needs npm run dev)
+node scripts/audit-joints.mjs  # elbow, wrist and knee angles of the rendered player (needs npm run dev)
+node scripts/author-arm.mjs volley scripts/arm-specs/volley.json   # wrist angles for a racket position
+node scripts/export-rig.mjs    # refresh src/rig.json from the model (needs npm run dev)
 ```
 
 ## How a stroke is defined
 
 Everything specific to a stroke lives in `src/strokes/<id>.js`, and each page selects one with `<body data-stroke="<id>">`:
 
-- `keys`: keyframes in world space for a right-hander (metres; the net is toward -Z and the player's right is +X): pelvis position and yaw, chest yaw, spine lean, feet, the racket hand, the racket shaft direction and strings normal, and the left hand (`'throat'` or a position). Optionally `rPole`, the direction from the right shoulder to the elbow, which the arm then holds; `scripts/author-arm.mjs` derives the racket fields and `rPole` from elbow, forearm and wrist angles, so the arm is natural by construction (the volley is built this way). `src/pose.js` interpolates them and solves the limbs with IK.
+- `keys`: keyframes in world space for a right-hander (metres; the net is toward -Z and the player's right is +X): pelvis position and yaw, chest yaw, spine lean, feet, the right arm and the left hand (`'throat'` or a position). The right arm is `arm: { elbow, fore, pro, ext, dev }`: the upper-arm and forearm directions in the chest's frame `[fwd, right, up]`, the forearm roll and the wrist's extension and deviation in degrees. The racket follows from the hand through the grip, so the arm stays within its natural range and in-between frames interpolate the arm, not the racket. `scripts/author-arm.mjs` finds the wrist angles that put the racket where a phase needs it; `scripts/arm-specs/` holds the inputs used. `src/pose.js` interpolates the keys and solves the legs and left arm with IK.
 - `phases`, `contact`, `holds`, `trail`: the timeline, the contact time, where the loop pauses and which part of the racket path is drawn.
 - `ball`: points the ball passes through, ballistic in between (`'contact'` = racket head at contact, `'hand'` = held in the left hand until the toss).
 - `court`, `cameras`, `look`: where the court sits around the player, the camera presets and where the head looks after contact.

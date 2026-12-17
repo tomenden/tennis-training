@@ -4,6 +4,7 @@
 // yaw 0 faces the net, yaw 90 faces the left (backhand) sideline.
 import * as THREE from 'three';
 import { S } from './stroke.js';
+import RIG from './rig.json' with { type: 'json' };
 
 export const DIM = {
   thigh: 0.427,
@@ -46,29 +47,82 @@ const yawRight = (deg) => {
   return v(Math.cos(r), 0, -Math.sin(r));
 };
 
-function racketBasis(dir, normal) {
-  const y = dir.clone().normalize();
-  const z = normal.clone().addScaledVector(y, -normal.dot(y)).normalize();
-  const x = new THREE.Vector3().crossVectors(y, z).normalize();
-  return new THREE.Matrix4().makeBasis(x, y, z);
+// ---------- the racket arm, forward kinematics ----------
+// Every key describes the right arm:
+//   arm: { elbow: [fwd, right, up], fore: [fwd, right, up], pro, ext, dev }
+// elbow: direction from the shoulder to the elbow, fore: elbow to wrist, both
+// in the chest's frame. pro rolls the hand about the forearm (degrees, 0 =
+// palm toward the chest's up, or its forward when the forearm is vertical);
+// ext bends the wrist back (laid back), dev toward the thumb (radial, racket
+// head up). The racket then follows from the hand through the grip, so the
+// arm is natural by construction, and in-between frames interpolate the arm.
+export const HAND = (() => {
+  const r = RIG.r;
+  const local = new THREE.Matrix4().makeBasis(v(...r.F), v(...r.P), v(...r.T)).transpose();
+  const grip = new THREE.Matrix4().fromArray(r.grip)
+    .multiply(new THREE.Matrix4().makeRotationY(THREE.MathUtils.degToRad(-S.gripTwist)));
+  return { L1: r.upperArm, L2: r.forearm, local, grip };
+})();
+// Chest-frame [fwd, right, up] -> canonical vector (chest facing -Z, up +Y).
+const canon = (a) => v(a[1], a[2], -a[0]).normalize();
+// Hand rotation in the canonical chest frame for a forearm direction f
+// (canonical) and the wrist angles, as a quaternion.
+export function handQuat(f, pro, ext, dev) {
+  const ref = Math.abs(f.y) < 0.9 ? UP : v(0, 0, -1);
+  const P0 = ref.clone().addScaledVector(f, -ref.dot(f)).normalize().applyAxisAngle(f, THREE.MathUtils.degToRad(pro));
+  const T0 = f.clone().cross(P0);
+  const e = THREE.MathUtils.degToRad(ext), d = THREE.MathUtils.degToRad(dev);
+  const F1 = f.clone().multiplyScalar(Math.cos(e)).addScaledVector(P0, -Math.sin(e));
+  const P = P0.clone().multiplyScalar(Math.cos(e)).addScaledVector(f, Math.sin(e));
+  const F = F1.clone().multiplyScalar(Math.cos(d)).addScaledVector(T0, Math.sin(d));
+  const T = F.clone().cross(P);
+  const m = new THREE.Matrix4().makeBasis(F, P, T).multiply(HAND.local);
+  return new THREE.Quaternion().setFromRotationMatrix(m);
 }
-
-// Racket orientation per key as a quaternion, all on the same hemisphere, so
-// in-between frames rotate the racket the short way instead of blending the
-// string normal (which spins the racket when the normal flips sides).
+// Trunk frame shared by poseAt and the per-key arm resolution.
+function trunk(pelvis, pelvisYaw, chestYaw, leanDeg) {
+  const lean = THREE.MathUtils.degToRad(leanDeg);
+  const cF = yawFwd(chestYaw), cR = yawRight(chestYaw);
+  const spineDir = UP.clone().multiplyScalar(Math.cos(lean)).addScaledVector(cF, Math.sin(lean));
+  const shoulderC = pelvis.clone().addScaledVector(spineDir, DIM.spine);
+  // Chest basis: canonical -> world (right, spine up, back).
+  const fwd = cF.clone().addScaledVector(spineDir, -cF.dot(spineDir)).normalize();
+  const right = fwd.clone().cross(spineDir);
+  const chestQ = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, spineDir, fwd.clone().negate()));
+  return { cF, cR, spineDir, shoulderC, chestQ, rShoulder: shoulderC.clone().addScaledVector(cR, DIM.shoulderHalf), lShoulder: shoulderC.clone().addScaledVector(cR, -DIM.shoulderHalf) };
+}
+// The rig's shoulder joint sits about 2 cm in front of the pose's.
+const SHOULDER_FWD = 0.02;
+function armFK(tr, elbowC, foreC, handC) {
+  const S0 = tr.rShoulder.clone().addScaledVector(tr.cF, SHOULDER_FWD);
+  const elbow = S0.clone().addScaledVector(elbowC.clone().applyQuaternion(tr.chestQ), HAND.L1);
+  const wrist = elbow.clone().addScaledVector(foreC.clone().applyQuaternion(tr.chestQ), HAND.L2);
+  const hq = tr.chestQ.clone().multiply(handC);
+  const racketM = new THREE.Matrix4().compose(wrist, hq, v(1, 1, 1)).multiply(HAND.grip);
+  const rh = new THREE.Vector3().setFromMatrixPosition(racketM);
+  const racketQ = new THREE.Quaternion().setFromRotationMatrix(racketM);
+  return { elbow, wrist, rh, racketQ, racketM: new THREE.Matrix4().makeRotationFromQuaternion(racketQ) };
+}
+// Hand rotations all on the same hemisphere, so in-between frames turn the
+// hand the short way.
 {
   let prev = null;
   for (const k of KEYS) {
-    const q = new THREE.Quaternion().setFromRotationMatrix(racketBasis(k.racketDir, k.racketNormal));
+    k.elbowC = canon(k.arm.elbow);
+    k.foreC = canon(k.arm.fore);
+    const q = handQuat(k.foreC, k.arm.pro, k.arm.ext, k.arm.dev);
     if (prev && prev.dot(q) < 0) q.set(-q.x, -q.y, -q.z, -q.w);
-    k.racketQ = q;
+    k.handC = q;
     prev = q;
+    const fk = armFK(trunk(k.pelvis, k.pelvisYaw, k.chestYaw, k.lean), k.elbowC, k.foreC, q);
+    k.rh = fk.rh;
+    k.racketDir = v(0, 1, 0).applyQuaternion(fk.racketQ);
   }
 }
 
-function interpQuat(t) {
+function interpQuat(t, key) {
   const [k0, k1, k2, k3, u] = segment(t);
-  const [a0, a1, a2, a3] = [k0.racketQ, k1.racketQ, k2.racketQ, k3.racketQ];
+  const [a0, a1, a2, a3] = [k0[key], k1[key], k2[key], k3[key]];
   const c = (f) => cr(a0[f], a1[f], a2[f], a3[f], u);
   return new THREE.Quaternion(c('x'), c('y'), c('z'), c('w')).normalize();
 }
@@ -122,14 +176,9 @@ export function poseAt(t) {
   const pelvis = interp(t, 'pelvis');
   const pelvisYaw = interp(t, 'pelvisYaw');
   const chestYaw = interp(t, 'chestYaw');
-  const lean = THREE.MathUtils.degToRad(interp(t, 'lean'));
-
+  const tr = trunk(pelvis, pelvisYaw, chestYaw, interp(t, 'lean'));
+  const { cF, cR, spineDir, shoulderC, rShoulder, lShoulder } = tr;
   const pR = yawRight(pelvisYaw);
-  const cF = yawFwd(chestYaw), cR = yawRight(chestYaw);
-  const spineDir = UP.clone().multiplyScalar(Math.cos(lean)).addScaledVector(cF, Math.sin(lean));
-  const shoulderC = pelvis.clone().addScaledVector(spineDir, DIM.spine);
-  const rShoulder = shoulderC.clone().addScaledVector(cR, DIM.shoulderHalf);
-  const lShoulder = shoulderC.clone().addScaledVector(cR, -DIM.shoulderHalf);
   const rHip = pelvis.clone().addScaledVector(pR, DIM.hipHalf).add(v(0, -0.05, 0));
   const lHip = pelvis.clone().addScaledVector(pR, -DIM.hipHalf).add(v(0, -0.05, 0));
 
@@ -142,19 +191,16 @@ export function poseAt(t) {
     return { hip, knee, ankle: end, foot, yaw };
   };
 
-  const rh = interp(t, 'rh');
+  const fk = armFK(tr, interp(t, 'elbowC').normalize(), interp(t, 'foreC').normalize(), interpQuat(t, 'handC'));
+  const { rh, racketQ } = fk;
   // On the throat keys the left hand is exactly on the (interpolated) racket
   // throat; in between it blends to its own path.
   const onThroat = THREE.MathUtils.clamp(interp(t, 'onThroat'), 0, 1);
   const lh = interp(t, 'lhPos');
-  const racketQ = interpQuat(t);
   const racketDir = new THREE.Vector3(0, 1, 0).applyQuaternion(racketQ);
 
-  // A stroke can author the elbow: rPole points from the shoulder toward it.
-  const rPole = KEYS[0].rPole ? interp(t, 'rPole') : v(0, -1, 0).addScaledVector(cR, 0.3).addScaledVector(cF, -0.3);
   const lPole = v(0, -1, 0).addScaledVector(cR, -0.3).addScaledVector(cF, -0.2);
-  const rArm = twoBoneIK(rShoulder, rh, DIM.upperArm, DIM.forearm, rPole);
-  lh.lerp(rArm.end.clone().addScaledVector(racketDir, DIM.racketHandToThroat), onThroat);
+  lh.lerp(rh.clone().addScaledVector(racketDir, DIM.racketHandToThroat), onThroat);
   const lArm = twoBoneIK(lShoulder, lh, DIM.upperArm, DIM.forearm, lPole);
 
   const racketM = new THREE.Matrix4().makeRotationFromQuaternion(racketQ);
@@ -163,10 +209,10 @@ export function poseAt(t) {
   return {
     pelvis, pelvisYaw, chestYaw, spineDir, shoulderC, cF, cR, pR,
     rShoulder, lShoulder, rHip, lHip, head,
-    rElbow: rArm.mid, rHand: rArm.end, lElbow: lArm.mid, lHand: lArm.end, lOnThroat: onThroat,
+    rElbow: fk.elbow, rHand: rh, lElbow: lArm.mid, lHand: lArm.end, lOnThroat: onThroat,
     lLeg: leg(lHip, 'lf', 'lfYaw'), rLeg: leg(rHip, 'rf', 'rfYaw'),
     racketM, racketDir,
-    racketHead: rArm.end.clone().addScaledVector(racketDir, DIM.racketHandToHead),
+    racketHead: rh.clone().addScaledVector(racketDir, DIM.racketHandToHead),
   };
 }
 

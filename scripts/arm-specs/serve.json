@@ -1,0 +1,10 @@
+[
+ {"key": 0, "elbow": [0.3, 0.05, -0.95], "fore": [0.7, -0.6, 0.15], "foreSearch": true, "shaft": [0.3, -0.9, 0.3], "face": null},
+ {"key": 1, "elbow": [0.1, 0.1, -1], "fore": [0.05, 0.2, -1], "foreSearch": true, "shaft": [-0.08, 0.82, -0.55], "face": null},
+ {"key": 2, "elbow": [0.0, 0.6, -0.8], "fore": [0.0, 0.65, -0.4], "foreSearch": true, "shaft": [-0.14, 0.82, 0.55], "face": null},
+ {"key": 3, "elbow": [0.05, 0.95, 0.05], "fore": [-0.1, 0.1, 0.99], "foreSearch": true, "shaft": [0, 0.2, 0.98], "face": null},
+ {"key": 4, "elbow": [0.0, 0.6, 0.8], "fore": [-0.3, 0.4, -0.85], "foreSearch": true, "shaft": [-0.2, 0.3, -0.93], "face": null},
+ {"key": 5, "elbow": [0.2, 0.25, 0.95], "fore": [0.1, 0.35, 0.93], "shaft": [0.3, 0, 0.95], "face": null},
+ {"key": 6, "elbow": [0.75, 0.45, 0.3], "fore": [0.8, 0.5, 0.0], "foreSearch": true, "shaft": [0.53, 0.7, -0.25], "face": [-0.75, 0.61, 0.4]},
+ {"key": 7, "elbow": [0.6, -0.3, -0.7], "fore": [0.3, -0.9, -0.3], "foreSearch": true, "shaft": [-0.52, -0.1, -0.55], "face": null}
+]

@@ -277,6 +277,20 @@ function makeDriver(root, group) {
       .multiply(new THREE.Matrix4().makeRotationY(Math.PI))
       .setPosition(throat);
     const handLThroat = throatW.multiply(gripRelLInv);
+    // The fingers can sit anywhere round the throat: roll the hand about the
+    // shaft so the back of the hand lines up with the forearm (pose elbow to
+    // throat), keeping the left wrist close to straight.
+    {
+      const axis = p.racketDir.clone().normalize();
+      const fingers = foreInHand.l.clone().applyQuaternion(new THREE.Quaternion().setFromRotationMatrix(handLThroat));
+      const want = throat.clone().sub(p.lElbow);
+      const a = perp(fingers, axis), b = perp(want, axis);
+      const roll = Math.atan2(a.clone().cross(b).dot(axis), a.dot(b));
+      const R = new THREE.Matrix4().makeTranslation(throat.x, throat.y, throat.z)
+        .multiply(new THREE.Matrix4().makeRotationAxis(axis, roll))
+        .multiply(new THREE.Matrix4().makeTranslation(-throat.x, -throat.y, -throat.z));
+      handLThroat.premultiply(R);
+    }
     const wOnThroat = p.lOnThroat;
     const foreDirL = p.lHand.clone().sub(p.lElbow).normalize();
     const wristFree = p.lHand.clone().addScaledVector(foreDirL, -lPalmOffset);
@@ -436,8 +450,8 @@ function makeDriver(root, group) {
         for (const u of [0.3, 0.6, 0.9]) pen += torso.depth(E.clone().lerp(c.W, u), 0.042, frames[i]) ** 2;
         let bend = 0;
         if (c.fN) bend = c.W.clone().sub(E).normalize().angleTo(c.fN) ** 2 * Math.min(1, 4 * c.w);
-        // phi = 0 is the pose's elbow; strokes that author it (rPole) hold it firmly.
-        out[j] = bend + 4000 * pen + (s === 'r' && S.keys[0].rPole ? 40 : 0.05) * phi * phi;
+        // phi = 0 is the pose's elbow; the racket arm holds it firmly.
+        out[j] = bend + 4000 * pen + (s === 'r' ? 40 : 0.05) * phi * phi;
       }
       return out;
     });
