@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 const id = process.argv[2];
 if (!id) {
   let failed = 0;
-  for (const s of ['backhand', 'volley', 'dropshot', 'serve']) {
+  for (const s of ['backhand', 'volley', 'slice', 'dropshot', 'serve']) {
     failed += spawnSync(process.execPath, [process.argv[1], s], { stdio: 'inherit' }).status ? 1 : 0;
   }
   process.exit(failed ? 1 : 0);

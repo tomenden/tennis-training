@@ -1,10 +1,9 @@
-// One-handed backhand (topspin drive). See strokes/README in pose.js for the key format.
+// One-handed backhand (topspin drive).
 import * as THREE from 'three';
 const v = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // Each key gives the right arm (key.arm in src/pose.js); the racket follows
-// from the hand. Wrist angles found with scripts/author-arm.mjs and
-// scripts/arm-from-racket.mjs.
+// from the hand. Wrist angles found with scripts/author-arm.mjs.
 const KEYS = [
   { // ready
     t: 0.0, pelvis: v(0, 0.92, 0), pelvisYaw: 0, chestYaw: 0, lean: 14,
@@ -33,19 +32,19 @@ const KEYS = [
   { // full coil, front foot stepping in
     t: 0.88, pelvis: v(-0.12, 0.86, 0.0), pelvisYaw: 68, chestYaw: 112, lean: 18,
     lf: v(-0.16, 0, 0.3), lfYaw: 88, rf: v(-0.12, 0.07, -0.2), rfYaw: 50,
-    arm: { elbow: [0.28, -0.81, -0.51], fore: [0.81, -0.59, -0.08], pro: -163, ext: 58, dev: -4 },
+    arm: { elbow: [0.6, -0.55, -0.58], fore: [0.87, -0.49, -0.05], pro: -156, ext: 44, dev: -6 },
     lh: 'throat',
   },
   { // front foot planted, racket drops below the ball
     t: 1.06, pelvis: v(-0.2, 0.84, -0.06), pelvisYaw: 74, chestYaw: 106, lean: 20,
     lf: v(-0.16, 0, 0.3), lfYaw: 88, rf: v(-0.3, 0, -0.45), rfYaw: 48,
-    arm: { elbow: [0.5, -0.78, -0.37], fore: [0.58, -0.75, -0.32], pro: 116, ext: 19, dev: -19 },
+    arm: { elbow: [0.5, -0.55, -0.67], fore: [0.66, -0.71, -0.24], pro: 128, ext: 0, dev: -14 },
     lh: v(-0.34, 1.02, 0.5),
   },
   { // contact: out in front, arm straight, shoulders still sideways
     t: 1.2, pelvis: v(-0.24, 0.85, -0.12), pelvisYaw: 80, chestYaw: 90, lean: 18,
     lf: v(-0.16, 0.0, 0.3), lfYaw: 85, rf: v(-0.3, 0, -0.45), rfYaw: 48,
-    arm: { elbow: [0.66, 0.55, -0.55], fore: [0.53, 0.83, -0.19], pro: 152, ext: 28, dev: -18 },
+    arm: { elbow: [0.73, 0.62, -0.29], fore: [0.46, 0.88, -0.09], pro: 172, ext: 28, dev: -14 },
     lh: v(-0.14, 1.05, 0.55),
   },
   { // extension toward target
@@ -65,6 +64,12 @@ const KEYS = [
     lf: v(-0.16, 0.05, 0.3), lfYaw: 78, rf: v(-0.3, 0, -0.45), rfYaw: 48,
     arm: { elbow: [0.72, 0.33, 0.61], fore: [0.64, 0.3, 0.71], pro: -129, ext: 31, dev: -8 },
     lh: v(0.05, 1.3, 0.62),
+  },
+  { // shoulders return first, then the left hand finds the throat
+    t: 2.3, pelvis: v(-0.12, 0.9, -0.05), pelvisYaw: 25, chestYaw: 24, lean: 13,
+    lf: v(-0.28, 0.04, 0.08), lfYaw: 28, rf: v(0.05, 0.05, -0.12), rfYaw: 16,
+    arm: { elbow: [0.42, 0.1, -0.9], fore: [0.74, -0.66, 0.14], pro: -48, ext: -4, dev: -18 },
+    lh: v(-0.32, 1.1, -0.36),
   },
   { // recover to ready
     t: 2.6, pelvis: v(-0.05, 0.92, 0), pelvisYaw: 0, chestYaw: 0, lean: 14,

@@ -46,7 +46,7 @@ a { color: inherit; }
 .switch, .chk { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--muted); cursor: pointer; user-select: none; }
 
 main { max-width: 1200px; margin: 0 auto; padding: 18px 20px 80px; }
-section { margin: 0 0 64px; }
+section { margin: 0 0 64px; scroll-margin-top: 104px; }
 .lead { color: var(--muted); margin: 0 0 20px; }
 
 /* ---------- viewer ---------- */
@@ -221,6 +221,20 @@ body.zone-on .controls, body.zone-on .legend { display: none; }
   .fix-card { padding: 16px; }
   .fix-cue { font-size: 1.4rem; }
   .symptoms button { font-size: 0.88rem; padding: 6px 12px; }
+}
+
+/* ---------- comparison ---------- */
+.compare { width: 100%; border-collapse: collapse; margin: 0 0 16px; }
+.compare th, .compare td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); }
+.compare tbody th { width: 22%; color: var(--muted); font-weight: 500; }
+.compare thead th:last-child { color: var(--ball); }
+#compare a { color: var(--text); }
+@media (max-width: 600px) {
+  .compare tbody tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .compare tbody th { grid-column: 1 / -1; width: auto; font-size: 0.85rem; }
+  .compare thead tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+  .compare thead td { display: none; }
+  .compare tbody th, .compare tbody td { border: 0; padding: 2px 0; }
 }
 
 /* ---------- hub ---------- */

@@ -1,68 +1,39 @@
 // Backhand drop shot (one-handed slice, right-handed player, backhand side = -X).
-// The preparation matches the backhand's, so the shot is disguised until late.
+// Every key before contact is the slice's, so the shot is disguised until late.
 import * as THREE from 'three';
+import { PREPARATION, RETURNING, RECOVERED } from './slice.js';
 const v = (x, y, z) => new THREE.Vector3(x, y, z);
 
-const READY = {
-  pelvis: v(0, 0.92, 0), pelvisYaw: 0, chestYaw: 0, lean: 14,
-  lf: v(-0.28, 0, 0), lfYaw: 0, rf: v(0.28, 0, 0), rfYaw: 0,
-  arm: { elbow: [0.22, -0.96, -0.18], fore: [0.88, 0.22, -0.42], pro: -121, ext: 26, dev: 1 },
-  lh: 'throat',
-};
-
-// Each key gives the right arm (see key.arm in src/pose.js): the racket
-// follows from the hand, so the arm stays natural through the swing.
+// Each key gives the right arm (key.arm in src/pose.js); the racket follows
+// from the hand. Wrist angles found with scripts/author-arm.mjs.
 const KEYS = [
-  { t: 0, ...READY },
-  { // split step landing
-    t: 0.3, pelvis: v(0, 0.85, 0), pelvisYaw: 0, chestYaw: 4, lean: 16,
-    lf: v(-0.33, 0, 0), lfYaw: -5, rf: v(0.33, 0, 0), rfYaw: 5,
-    arm: { elbow: [0.09, -0.98, -0.19], fore: [0.93, 0.24, -0.28], pro: -123, ext: 23, dev: -3 },
-    lh: 'throat',
-  },
-  { // unit turn, racket a little higher than for the drive
-    t: 0.6, pelvis: v(-0.05, 0.87, 0.05), pelvisYaw: 50, chestYaw: 92, lean: 15,
-    lf: v(-0.22, 0, 0.18), lfYaw: 80, rf: v(0.22, 0, 0.0), rfYaw: 30,
-    arm: { elbow: [0.83, 0.36, -0.42], fore: [0.13, -0.96, 0.26], pro: -138, ext: 10, dev: -15 },
-    lh: 'throat',
-  },
-  { // high, slightly open take-back (the slice set-up), front foot stepping in
-    t: 0.88, pelvis: v(-0.12, 0.85, 0.0), pelvisYaw: 68, chestYaw: 108, lean: 18,
-    lf: v(-0.16, 0, 0.3), lfYaw: 88, rf: v(-0.12, 0.07, -0.2), rfYaw: 50,
-    arm: { elbow: [-0.08, -0.98, -0.16], fore: [0.75, -0.2, 0.63], pro: -129, ext: -25, dev: 5 },
-    lh: 'throat',
-  },
-  { // front foot planted, knees bend, racket starts high to low
-    t: 1.06, pelvis: v(-0.2, 0.8, -0.06), pelvisYaw: 74, chestYaw: 102, lean: 22,
-    lf: v(-0.16, 0, 0.3), lfYaw: 88, rf: v(-0.3, 0, -0.45), rfYaw: 48,
-    arm: { elbow: [0.55, 0.2, -0.8], fore: [0.92, 0.27, 0.29], pro: -132, ext: -28, dev: 10 },
-    lh: v(-0.36, 1.08, 0.45),
-  },
+  ...PREPARATION,
   { // contact: face open, under the ball, soft hands
     t: 1.2, pelvis: v(-0.24, 0.8, -0.12), pelvisYaw: 80, chestYaw: 92, lean: 22,
     lf: v(-0.16, 0, 0.3), lfYaw: 85, rf: v(-0.3, 0, -0.45), rfYaw: 48,
-    arm: { elbow: [0.4, 0.5, -0.77], fore: [0.43, 0.75, -0.51], pro: -168, ext: 24, dev: -6 },
+    arm: { elbow: [0.68, 0.5, -0.5], fore: [0.48, 0.85, -0.22], pro: -164, ext: 20, dev: -10 },
     lh: v(-0.16, 1.02, 0.5),
   },
   { // short cradle under the ball
     t: 1.34, pelvis: v(-0.25, 0.81, -0.13), pelvisYaw: 80, chestYaw: 88, lean: 20,
     lf: v(-0.16, 0, 0.3), lfYaw: 85, rf: v(-0.3, 0, -0.45), rfYaw: 48,
-    arm: { elbow: [0.4, 0.6, -0.7], fore: [0.25, 0.94, -0.25], pro: 176, ext: 20, dev: -14 },
+    arm: { elbow: [0.62, 0.6, -0.45], fore: [0.37, 0.9, -0.21], pro: -172, ext: 24, dev: -14 },
     lh: v(-0.08, 1.05, 0.56),
   },
   { // finish: short, strings to the sky
     t: 1.55, pelvis: v(-0.25, 0.84, -0.14), pelvisYaw: 78, chestYaw: 86, lean: 18,
     lf: v(-0.16, 0.02, 0.3), lfYaw: 82, rf: v(-0.3, 0, -0.45), rfYaw: 48,
-    arm: { elbow: [0.35, 0.7, -0.6], fore: [0.1, 0.99, -0.05], pro: 168, ext: 20, dev: -18 },
+    arm: { elbow: [0.56, 0.66, -0.45], fore: [0.28, 0.95, -0.11], pro: -168, ext: 24, dev: -18 },
     lh: v(-0.02, 1.1, 0.6),
   },
   { // hold
     t: 1.9, pelvis: v(-0.25, 0.85, -0.14), pelvisYaw: 78, chestYaw: 86, lean: 17,
     lf: v(-0.16, 0.02, 0.3), lfYaw: 82, rf: v(-0.3, 0, -0.45), rfYaw: 48,
-    arm: { elbow: [0.35, 0.7, -0.6], fore: [0.1, 0.99, -0.05], pro: 168, ext: 20, dev: -18 },
+    arm: { elbow: [0.56, 0.66, -0.45], fore: [0.28, 0.95, -0.11], pro: -168, ext: 24, dev: -18 },
     lh: v(-0.02, 1.1, 0.6),
   },
-  { t: 2.5, ...READY, pelvis: v(-0.05, 0.92, 0), lf: v(-0.33, 0, 0), rf: v(0.23, 0, 0) },
+  { t: 2.22, ...RETURNING },
+  { t: 2.5, ...RECOVERED },
 ];
 
 const PHASES = [
@@ -270,6 +241,23 @@ const CARD_CLIPS = {
   },
 };
 
+const COMPARE = {
+  title: 'Drop shot or slice?',
+  lead: 'A drop shot is a <a href="slice.html">slice</a> with the pace taken out. The grip, the turn and the high take-back are identical. Everything that differs happens around contact.',
+  columns: ['Slice', 'Drop shot'],
+  rows: [
+    ['Goal', 'Push the ball deep and keep it low', 'Land it just over the net, so it bounces twice before they arrive'],
+    ['Strings at contact', 'Slightly open, mostly facing the target', 'Much more open, about halfway to the sky'],
+    ['Racket path', 'Through the ball, long and flat', 'Under the ball'],
+    ['Racket speed', 'Smooth and committed', 'Slows down to absorb the pace'],
+    ['Hand', 'Firm wrist, normal grip pressure', 'Soft grip, as if catching an egg'],
+    ['Finish', 'Long, out toward the target', 'Short, almost stopping after contact'],
+    ['Ball flight', 'Low over the net, lands past the service line', 'Small arc that peaks before the net, then drops'],
+    ['When', 'From almost anywhere, also when stretched', 'From inside the baseline, with the opponent deep'],
+  ],
+  note: '<b>Learn the slice first.</b> Then keep the same preparation and aim for the service line with a softer hand and a shorter finish. Once that works, open the strings more and aim just past the net.',
+};
+
 export default {
   id: 'dropshot',
   name: 'Drop shot',
@@ -292,6 +280,7 @@ export default {
     { t: 2.8, p: (c) => v(c.x - 1.15, 0.035, -11.9) },
   ],
   look: { hold: [1.45, 1.85], release: [2.0, 2.4], after: (c) => v(c.x - 1.0, 0.5, -11), forward: v(-0.2, 1.1, -10) },
+  compare: COMPARE,
   fundamentalsTitle: 'The six things that matter',
   fundamentals: FUNDAMENTALS,
   fixes: FIXES,

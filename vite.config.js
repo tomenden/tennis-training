@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 
-const pages = ['index', 'backhand', 'volley', 'dropshot', 'serve'];
+const pages = ['index', 'backhand', 'volley', 'slice', 'dropshot', 'serve'];
 
 // GitHub Pages serves the site from /tennis-training/.
 export default defineConfig(({ command, isPreview }) => ({

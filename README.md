@@ -6,7 +6,8 @@ Pre-match primers for single strokes, one page each: an animated 3D player (Thre
 | --- | --- |
 | `backhand.html` | One-handed topspin backhand |
 | `volley.html` | Forehand volley (continental grip) |
-| `dropshot.html` | Backhand slice drop shot, disguised behind the slice preparation |
+| `slice.html` | One-handed backhand slice |
+| `dropshot.html` | Backhand drop shot, disguised behind the slice preparation, with a comparison to the slice |
 | `serve.html` | First serve, platform stance, deuce side |
 
 `index.html` links them.
@@ -30,6 +31,7 @@ Everything specific to a stroke lives in `src/strokes/<id>.js`, and each page se
 - `ball`: points the ball passes through, ballistic in between (`'contact'` = racket head at contact, `'hand'` = held in the left hand until the toss).
 - `court`, `cameras`, `look`: where the court sits around the player, the camera presets and where the head looks after contact.
 - `gripTwist`: degrees the hand turns round the handle from the grip the model's hand was modelled with, which the backhand uses as is (72 = continental: the palm at 45° to the strings).
+- `compare` (optional): a table that sets the stroke against a related one.
 - Teaching content: `fundamentals`, `fixes`, `routineCues`, `watchCues`, `shadow`, `grips`, `gripInfo`, and the card `clips`.
 
 The shared code: `src/shell.js` (page markup), `src/main.js` (UI, playback, zone routine), `src/scene.js` (scene, racket, court, ball, path), `src/player.js` (drives the rigged player from the pose), `src/grip.js` and `src/hand.js` (grip close-up).

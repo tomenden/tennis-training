@@ -10,6 +10,7 @@ document.body.innerHTML = `
         .join('')}</nav>
       <nav>
         <a href="#model">Model</a>
+        ${S.compare ? `<a href="#compare">vs ${S.compare.columns[0]}</a>` : ''}
         <a href="#fundamentals">Fundamentals</a>
         <a href="#grip">Grip</a>
         <a href="#fixer">Off-day fixer</a>
@@ -52,6 +53,16 @@ document.body.innerHTML = `
           </div>
         </div>
       </section>
+
+      ${S.compare ? `<section id="compare">
+        <h2>${S.compare.title}</h2>
+        <p class="lead">${S.compare.lead}</p>
+        <table class="compare">
+          <thead><tr><td></td>${S.compare.columns.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead>
+          <tbody>${S.compare.rows.map(([h, ...cells]) => `<tr><th scope="row">${h}</th>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+        <p class="note">${S.compare.note}</p>
+      </section>` : ''}
 
       <section id="fundamentals">
         <h2>${S.fundamentalsTitle}</h2>
