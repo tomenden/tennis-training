@@ -65,6 +65,15 @@
         ],
         "createdAt": "2026-12-17T23:00:25.414Z",
         "reason": "Copied unchanged from the shipped backhand-zone design, which the user asked to follow: tennis-ball dot and breathing orb glow"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "slice.html"
+        ],
+        "createdAt": "2026-12-23T00:00:00.000Z",
+        "reason": "Copied unchanged from the shipped backhand-zone design, which the user asked to follow: tennis-ball dot and breathing orb glow"
       }
     ]
   }
