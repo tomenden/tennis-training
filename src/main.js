@@ -109,7 +109,7 @@ $('cards').innerHTML = FUNDAMENTALS.map(
   <article class="card" data-phase="${f.phase}" data-id="${f.id}">
     <div class="clip"><canvas></canvas><span class="num">${i + 1}</span></div>
     <div class="card-body">
-      <h3>${f.title}</h3>
+      <h3></h3>
       <div class="cue"></div>
       <p class="why"></p>
       <ul></ul>
@@ -121,6 +121,7 @@ for (const card of $('cards').children) minis.add(card.querySelector('canvas'), 
 function renderFundamentalText() {
   for (const card of $('cards').children) {
     const f = FUNDAMENTALS.find((x) => x.id === card.dataset.id);
+    card.querySelector('h3').textContent = hand(f.title);
     card.querySelector('.cue').textContent = `“${hand(f.cue)}”`;
     card.querySelector('.why').textContent = hand(f.why);
     card.querySelector('ul').innerHTML = f.how.map((h) => `<li>${hand(h)}</li>`).join('');
@@ -271,7 +272,7 @@ async function runStep(i, r) {
       $('watchNote').textContent = slow
         ? `Slow motion, ${CAMERAS[views[n % 3]].label.toLowerCase()} (${n + 1}/3)`
         : `Real speed (${n - 2}/3)`;
-      if (slow) voice.say(S.watchCues[n], 0.95);
+      if (slow) voice.say(hand(S.watchCues[n]), 0.95);
       await sleep(((DURATION + 0.1) / state.speed) * 1000, r);
     }
   }
@@ -321,12 +322,12 @@ async function runStep(i, r) {
       <h2>Pick one cue for today</h2>
       <p class="muted">Just one. Everything else is already in there.</p>
       <div class="cue-pick" id="cuePick">${ROUTINE_CUES.map(
-        (c) => `<button class="${c === saved ? 'on' : ''}">${c}</button>`,
+        (c) => `<button data-cue="${c}" class="${c === saved ? 'on' : ''}">${hand(c)}</button>`,
       ).join('')}</div>
       <div class="today" id="today"></div>`;
     const showToday = (c) => {
       $('today').innerHTML = c
-        ? `<div class="today-label">Today</div><div class="today-cue">${c}</div><p class="muted">On court, keep this one cue and otherwise just watch the ball: say <b>“bounce”</b> when it lands, <b>“hit”</b> at contact.</p><button class="primary" id="zoneDone">Go play →</button>`
+        ? `<div class="today-label">Today</div><div class="today-cue">${hand(c)}</div><p class="muted">On court, keep this one cue and otherwise just watch the ball: ${S.rhythm ?? 'say <b>“bounce”</b> when it lands, <b>“hit”</b> at contact'}.</p><button class="primary" id="zoneDone">Go play →</button>`
         : '';
       $('zoneDone')?.addEventListener('click', closeZone);
     };
@@ -334,10 +335,10 @@ async function runStep(i, r) {
     $('cuePick').addEventListener('click', (e) => {
       if (e.target.tagName !== 'BUTTON') return;
       for (const b of $('cuePick').children) b.classList.toggle('on', b === e.target);
-      const c = e.target.textContent;
+      const c = e.target.dataset.cue;
       localStorage.setItem(`bz.cue.${S.id}`, c);
       showToday(c);
-      voice.say(`Today: ${c}`);
+      voice.say(`Today: ${hand(c)}`);
     });
     await new Promise((res) => r.cleanups.push(res));
   }

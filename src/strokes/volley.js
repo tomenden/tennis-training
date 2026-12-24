@@ -1,22 +1,25 @@
-// Forehand volley at the net (right-handed player, forehand side = +X).
+// Forehand volley at the net (right-handed player, forehand side = +X). The
+// backhand side of the same page is volley-backhand.js.
 import * as THREE from 'three';
 const v = (x, y, z) => new THREE.Vector3(x, y, z);
 
-const READY = {
+export const READY = {
   pelvis: v(0, 0.88, 0), pelvisYaw: 0, chestYaw: 0, lean: 16,
   lf: v(-0.3, 0, 0), lfYaw: 0, rf: v(0.3, 0, 0), rfYaw: 0,
   arm: { elbow: [0.42, 0.1, -0.9], fore: [0.83, -0.52, 0.22], pro: -88, ext: -4, dev: -10 },
   lh: 'throat',
 };
 
+export const SPLIT = { // split step as the opponent hits
+  pelvis: v(0, 0.8, 0), pelvisYaw: 0, chestYaw: 0, lean: 18,
+  lf: v(-0.36, 0, 0), lfYaw: -5, rf: v(0.36, 0, 0), rfYaw: 5,
+  arm: READY.arm,
+  lh: 'throat',
+};
+
 const KEYS = [
   { t: 0, ...READY },
-  { // split step as the opponent hits
-    t: 0.3, pelvis: v(0, 0.8, 0), pelvisYaw: 0, chestYaw: 0, lean: 18,
-    lf: v(-0.36, 0, 0), lfYaw: -5, rf: v(0.36, 0, 0), rfYaw: 5,
-    arm: { elbow: [0.42, 0.1, -0.9], fore: [0.83, -0.52, 0.22], pro: -88, ext: -4, dev: -10 },
-    lh: 'throat',
-  },
+  { t: 0.3, ...SPLIT },
   // From the turn on: elbow below the shoulder and in front of the body,
   // forearm forward and out, wrist laid back, racket head up, forehand face to
   // the ball. Wrist angles found with scripts/author-arm.mjs.
@@ -75,6 +78,20 @@ const CAMERAS = {
   top: { pos: [0.4, 5.2, 1.6], target: [0.3, 0.4, -0.35], label: 'Top' },
 };
 
+// The split step comes before either side is chosen, so both sides share it.
+export const SPLIT_CARD = {
+  id: 'split',
+  title: 'Split step, racket up',
+  cue: 'Split as they hit.',
+  why: 'Volleys are about time. A small hop as the opponent hits lands you balanced and ready to push off either way. A racket held up in front is already halfway to any volley.',
+  how: [
+    'Hop lightly as they swing, so you land just as the ball leaves their racket.',
+    'Racket head up, in front of your chest, left hand on the throat.',
+    'Weight on the balls of your feet, knees bent.',
+  ],
+  phase: 'ready',
+};
+
 const FUNDAMENTALS = [
   {
     id: 'grip',
@@ -88,18 +105,7 @@ const FUNDAMENTALS = [
     ],
     phase: 'ready',
   },
-  {
-    id: 'split',
-    title: 'Split step, racket up',
-    cue: 'Split as they hit.',
-    why: 'Volleys are about time. A small hop as the opponent hits lands you balanced and ready to push off either way. A racket held up in front is already halfway to any volley.',
-    how: [
-      'Hop lightly as they swing, so you land just as the ball leaves their racket.',
-      'Racket head up, in front of your chest, left hand on the throat.',
-      'Weight on the balls of your feet, knees bent.',
-    ],
-    phase: 'ready',
-  },
+  SPLIT_CARD,
   {
     id: 'turn',
     title: 'Turn the shoulders, not the racket',
@@ -118,7 +124,7 @@ const FUNDAMENTALS = [
     cue: 'Step with the opposite foot.',
     why: 'Pace on a volley comes from your body moving forward, not from the arm. The step also moves the contact point in front of you.',
     how: [
-      'Forehand volley: step forward with the left foot. Backhand volley: with the right foot.',
+      'Step forward with the left foot, across toward the ball. The right foot stays behind and pushes.',
       'Step toward the ball at a slight angle, so you meet it, not wait for it.',
       'Low ball: bend the knees to get down to it and open the face a little. Get low with the legs, not by reaching down with the arm.',
     ],
@@ -150,6 +156,21 @@ const FUNDAMENTALS = [
   },
 ];
 
+export const SHARED_FIXES = [
+  {
+    symptom: 'Framing or mishits',
+    cause: 'Your eyes leave the ball to look at the opponent or the target before contact.',
+    fix: 'Watch it onto the strings.',
+    drill: 'Keep your head still and look at the contact point until you feel the ball leave the strings.',
+  },
+  {
+    symptom: 'Tight, overthinking everything',
+    cause: 'Focusing on your body (internal focus) disrupts automatic movement. This is well documented in motor-learning research.',
+    fix: 'One cue, then think only about the ball.',
+    drill: 'Say "split" when the opponent hits and "hit" when the ball meets your strings. Nothing else.',
+  },
+];
+
 const FIXES = [
   {
     symptom: 'Volleys going into the net',
@@ -176,29 +197,12 @@ const FIXES = [
     drill: 'Have someone feed balls straight at your chest. Block them with the backhand face, the racket in front of you and the elbow up and forward.',
   },
   {
-    symptom: 'Backhand volley feels weak',
-    cause: 'Pushing with the arm alone. The backhand volley needs the shoulder turn and the step more than the forehand does.',
-    fix: 'Left hand takes it back.',
-    drill: 'Turn with the left hand on the throat, step with the right foot, and let the left arm go back as the racket goes forward.',
-  },
-  {
     symptom: 'No pace, the volleys float',
     cause: 'Weight on the back foot and a loose wrist at contact. The racket gives way to the ball.',
     fix: 'Step and firm up.',
     drill: 'Play 10 volleys where the only goal is that your front foot lands as you make contact.',
   },
-  {
-    symptom: 'Framing or mishits',
-    cause: 'Your eyes leave the ball to look at the opponent or the target before contact.',
-    fix: 'Watch it onto the strings.',
-    drill: 'Keep your head still and look at the contact point until you feel the ball leave the strings.',
-  },
-  {
-    symptom: 'Tight, overthinking everything',
-    cause: 'Focusing on your body (internal focus) disrupts automatic movement. This is well documented in motor-learning research.',
-    fix: 'One cue, then think only about the ball.',
-    drill: 'Say "split" when the opponent hits and "hit" when the ball meets your strings. Nothing else.',
-  },
+  ...SHARED_FIXES,
 ];
 
 const ROUTINE_CUES = [
@@ -280,7 +284,8 @@ export default {
   name: 'Volley',
   short: 'Volley',
   brand: 'Volley Zone',
-  blurb: 'Split, turn, step and catch it in front. No backswing.',
+  blurb: 'Forehand and backhand side: split, turn, step and catch it in front. No backswing.',
+  side: 'forehand',
   keys: KEYS,
   contact: 0.88,
   phases: PHASES,
@@ -300,6 +305,7 @@ export default {
   fundamentals: FUNDAMENTALS,
   fixes: FIXES,
   routineCues: ROUTINE_CUES,
+  rhythm: 'say <b>“split”</b> when the opponent hits, <b>“hit”</b> at contact',
   watchCues: ['Split. Turn the shoulders.', 'Racket in front. Step.', 'Catch it in front.'],
   shadow: { words: ['Split', 'Turn', 'Step', 'Punch'], marks: [0.3, 0.52, 0.72, 0.88], start: 0.1, end: 1.3 },
   grips: ['continental', 'easternFh', 'eastern'],

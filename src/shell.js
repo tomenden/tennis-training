@@ -1,12 +1,12 @@
 // Page markup shared by every stroke page; the stroke fills in its names.
-import { S, STROKES } from './stroke.js';
+import { S, SIDES, STROKES } from './stroke.js';
 
 document.title = `${S.brand}: ${S.name.toLowerCase()} fundamentals`;
 document.body.innerHTML = `
     <header class="top">
       <div class="brand"><a href="./" class="home"><span class="dot"></span> ${S.brand}</a></div>
       <nav class="strokes">${Object.values(STROKES)
-        .map((x) => `<a href="${x.id}.html" class="${x === S ? 'on' : ''}">${x.short}</a>`)
+        .map((x) => `<a href="${x.id}.html" class="${x.id === document.body.dataset.stroke ? 'on' : ''}">${x.short}</a>`)
         .join('')}</nav>
       <nav>
         <a href="#model">Model</a>
@@ -25,6 +25,9 @@ document.body.innerHTML = `
 
     <main>
       <section id="model" class="viewer-section">
+        ${SIDES.length ? `<nav class="sides" aria-label="Side">${SIDES
+          .map((x) => `<a href="?side=${x.side}" ${x === S ? 'class="on" aria-current="page"' : ''}>${x.side}</a>`)
+          .join('')}</nav>` : ''}
         <div class="viewer loading">
           <canvas id="stage"></canvas>
           <div class="cue-overlay">

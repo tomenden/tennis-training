@@ -11,9 +11,10 @@ const strokes = args.filter((a) => !a.startsWith('--'));
 const LIMIT = { wrist: 65, elbowMin: 35, knee: 125, cross: 45 };
 const b = await chromium.launch({ channel: 'chrome' });
 let flagged = 0;
-for (const stroke of strokes.length ? strokes : ['backhand', 'volley', 'slice', 'dropshot', 'serve']) {
+for (const stroke of strokes.length ? strokes : ['backhand', 'volley', 'volley-backhand', 'slice', 'dropshot', 'serve']) {
   const p = await b.newPage();
-  await p.goto(`http://localhost:5173/${stroke}.html?t=0`);
+  const [page, side = ''] = stroke.split('-'); // volley-backhand = volley.html?side=backhand
+  await p.goto(`http://localhost:5173/${page}.html?t=0&side=${side}`);
   await p.waitForFunction(() => !document.querySelector('.viewer.loading'));
   const rows = await p.evaluate(async () => {
     const THREE = await import('/node_modules/.vite/deps/three.js');
