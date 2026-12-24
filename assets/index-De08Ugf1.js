@@ -1,0 +1,1 @@
+import{r as e}from"./stroke-DEcAAT5e.js";document.getElementById(`hub`).innerHTML=Object.values(e).map(e=>`<a class="hub-card" href="${e.id}.html"><h3>${e.name}</h3><p>${e.blurb}</p><span>Open →</span></a>`).join(``);
